@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claudeでできること — 実務活用事例集 | 鹿追町教育委員会</title>
+<meta name="description" content="鹿追町教育委員会学校教育課が令和7〜8年度に実際に行ったAI活用業務の事例集。ClaudeとPerplexityを使った24件のプロジェクトをカテゴリ・ツール別に整理。">
+<style>
+  :root {
+    --ink: #1a1814;
+    --ink2: #3d3a34;
+    --ink3: #6b6760;
+    --ink4: #9e9d98;
+    --surface: #faf9f7;
+    --surface2: #f2f0ec;
+    --surface3: #e8e6e0;
+    --white: #ffffff;
+    --border: rgba(26,24,20,0.10);
+    --border2: rgba(26,24,20,0.18);
+
+    --teal-50: #E1F5EE; --teal-800: #085041; --teal-600: #0F6E56;
+    --blue-50: #E6F1FB; --blue-800: #0C447C; --blue-600: #185FA5;
+    --amber-50: #FAEEDA; --amber-800: #633806; --amber-600: #854F0B;
+    --coral-50: #FAECE7; --coral-800: #712B13; --coral-600: #993C1D;
+    --purple-50: #EEEDFE; --purple-800: #3C3489; --purple-600: #534AB7;
+    --red-50: #FCEBEB; --red-800: #791F1F;
+    --gray-50: #F1EFE8; --gray-800: #444441;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--white);
+    border-bottom: 0.5px solid var(--border2);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    gap: 1rem;
+  }
+  .header-logo {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .header-logo span { color: var(--ink4); font-weight: 400; }
+  .header-nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .hnav-btn {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .hnav-btn:hover { background: var(--surface2); }
+  .hnav-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+  /* ── WRAP ── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--white);
+    border: 0.5px solid var(--border2);
+    border-radius: 16px;
+    padding: 2.5rem 3rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink4);
+    margin-bottom: .5rem;
+  }
+  .hero-title { font-size: 26px; font-weight: 600; margin-bottom: .5rem; letter-spacing: -.02em; }
+  .hero-sub { font-size: 14px; color: var(--ink3); line-height: 1.8; max-width: 540px; }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .pill {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: var(--surface2);
+    color: var(--ink2);
+  }
+  .pill strong { font-weight: 600; color: var(--ink); }
+  .hero-stats { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .hstat { text-align: right; }
+  .hstat-n { font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
+  .hstat-l { font-size: 11px; color: var(--ink4); margin-top: 2px; }
+  .c-teal { color: var(--teal-600); }
+  .c-blue { color: var(--blue-600); }
+  .c-amber { color: var(--amber-600); }
+  .c-coral { color: var(--coral-600); }
+  .c-purple { color: var(--purple-600); }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+  }
+  .ctrl-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ctrl-label { font-size: 12px; color: var(--ink4); min-width: 80px; }
+  .filter-btn {
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: var(--white);
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { background: var(--surface2); }
+  .filter-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .tool-btn {
+    font-size: 12px;
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: var(--white);
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .tool-btn:hover { background: var(--surface2); }
+  .tool-btn.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+  .count-line { font-size: 12px; color: var(--ink4); margin-bottom: 1rem; }
+
+  /* ── CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+    margin-bottom: 3rem;
+  }
+  .card {
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .card:hover {
+    border-color: var(--border2);
+    box-shadow: 0 2px 12px rgba(26,24,20,.06);
+  }
+  .card.hidden { display: none; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: .7rem; }
+  .card-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .tool-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 0.5px solid;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .tb-claude { color: var(--blue-800); border-color: #85B7EB; background: var(--blue-50); }
+  .tb-perplexity { color: var(--purple-800); border-color: #AFA9EC; background: var(--purple-50); }
+  .cat-doc    { background: var(--teal-50);   color: var(--teal-800); }
+  .cat-info   { background: var(--blue-50);   color: var(--blue-800); }
+  .cat-tool   { background: var(--amber-50);  color: var(--amber-800); }
+  .cat-strat  { background: var(--coral-50);  color: var(--coral-800); }
+  .cat-policy { background: var(--red-50);    color: var(--red-800); }
+  .cat-consult{ background: var(--gray-50);   color: var(--gray-800); }
+  .cat-slide  { background: var(--purple-50); color: var(--purple-800); }
+
+  .card-time { font-size: 11px; color: var(--ink4); flex-shrink: 0; padding-top: 3px; }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: .45rem; line-height: 1.5; color: var(--ink); }
+  .card-desc { font-size: 13px; color: var(--ink3); line-height: 1.75; margin-bottom: .7rem; }
+  .card-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: .7rem; }
+  .tag {
+    font-size: 11px;
+    color: var(--ink3);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .card-output {
+    font-size: 12px;
+    color: var(--ink4);
+    border-top: 0.5px solid var(--border);
+    padding-top: .7rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .odot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .od-teal { background: var(--teal-600); }
+  .od-blue { background: var(--blue-600); }
+  .od-amber { background: var(--amber-600); }
+  .od-coral { background: var(--coral-600); }
+  .od-purple { background: var(--purple-600); }
+  .od-red { background: var(--red-800); }
+  .od-gray { background: var(--gray-800); }
+
+  /* ── INSIGHT SECTION ── */
+  .insight {
+    background: var(--white);
+    border: 0.5px solid var(--border2);
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .insight-title { font-size: 17px; font-weight: 600; margin-bottom: 1.25rem; }
+  .insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .insight-item {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+  .insight-label { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .insight-body { font-size: 13px; color: var(--ink3); line-height: 1.7; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 0.5px solid var(--border2);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink4);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .page { padding: 1.5rem 1rem 4rem; }
+    .hero { padding: 1.5rem; flex-direction: column; align-items: flex-start; }
+    .hero-stats { flex-direction: row; gap: 1.5rem; }
+    .hstat { text-align: left; }
+    header { padding: 0 1rem; }
+    .header-inner { height: auto; padding: .75rem 0; flex-direction: column; align-items: flex-start; }
+    .header-nav { display: none; }
+    .insight { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-logo">鹿追町教育委員会 学校教育課 <span>/ AI活用事例集 2026</span></div>
+    <nav class="header-nav" id="header-nav"></nav>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="hero">
+    <div>
+      <div class="hero-tag">Shikaoi Board of Education / AI Training Materials 2026</div>
+      <div class="hero-title">Claudeでできること — 実務活用事例集</div>
+      <div class="hero-sub">令和7〜8年度に実際に行った業務をAIツール別・カテゴリ別に整理。<br>「自分の仕事でも使えそう」なヒントを見つけてください。</div>
+      <div class="hero-pills">
+        <span class="pill"><strong>Claude</strong> 文書生成・ツール開発・ビジュアル制作が得意</span>
+        <span class="pill"><strong>Perplexity</strong> 調査・壁打ち・情報整理が得意</span>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n c-teal">9</div><div class="hstat-l">活用カテゴリ</div></div>
+      <div class="hstat"><div class="hstat-n c-blue">24+</div><div class="hstat-l">プロジェクト</div></div>
+      <div class="hstat"><div class="hstat-n c-amber">2</div><div class="hstat-l">使用AIツール</div></div>
+      <div class="hstat"><div class="hstat-n c-coral">6</div><div class="hstat-l">出力形式</div></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-row">
+      <span class="ctrl-label">AIツール</span>
+      <button class="tool-btn on" onclick="setTool('all',this)">すべて</button>
+      <button class="tool-btn" onclick="setTool('claude',this)">Claude のみ</button>
+      <button class="tool-btn" onclick="setTool('perplexity',this)">Perplexity のみ</button>
+    </div>
+    <div class="ctrl-row" id="cat-filters">
+      <span class="ctrl-label">カテゴリ</span>
+      <button class="filter-btn active" onclick="setCat('all',this)">すべて</button>
+      <button class="filter-btn" onclick="setCat('doc',this)">文書・契約書</button>
+      <button class="filter-btn" onclick="setCat('info',this)">インフォグラフィック</button>
+      <button class="filter-btn" onclick="setCat('tool',this)">ツール開発</button>
+      <button class="filter-btn" onclick="setCat('strat',this)">調査・企画立案</button>
+      <button class="filter-btn" onclick="setCat('policy',this)">政策・制度設計</button>
+      <button class="filter-btn" onclick="setCat('consult',this)">壁打ち・相談</button>
+      <button class="filter-btn" onclick="setCat('slide',this)">スライド</button>
+    </div>
+  </div>
+
+  <div class="count-line" id="count-line">全24件を表示中</div>
+
+  <div class="cards" id="cards">
+
+    <div class="card" data-cat="doc" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-doc">文書・契約書</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年4月</span>
+      </div>
+      <div class="card-title">業務委託契約書の作成（国際交流・協力隊など複数）</div>
+      <div class="card-desc">カナダ姉妹都市交流支援・二地域居住コーディネーター・地域おこし協力隊など複数の契約書を作成。条文の法的整合性チェックと書式統一も実施。</div>
+      <div class="card-tags"><span class="tag">Word（.docx）</span><span class="tag">条文生成</span><span class="tag">書式統一</span></div>
+      <div class="card-output"><span class="odot od-teal"></span>完成した契約書ファイルを即ダウンロード</div>
+    </div>
+
+    <div class="card" data-cat="doc" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-doc">文書・契約書</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年4月</span>
+      </div>
+      <div class="card-title">業務委託仕様書の作成（協力隊・起業人・コーディネーター）</div>
+      <div class="card-desc">地域おこし協力隊（英語教育・スポーツ振興）および二地域居住コーディネーターの委託仕様書を、総務省制度調査と既存業務の統合で作成。</div>
+      <div class="card-tags"><span class="tag">制度調査</span><span class="tag">業務整理</span><span class="tag">Word出力</span></div>
+      <div class="card-output"><span class="odot od-teal"></span>A4縦・ＭＳ明朝フォーマット準拠</div>
+    </div>
+
+    <div class="card" data-cat="doc" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-doc">文書・契約書</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年4月</span>
+      </div>
+      <div class="card-title">協定書の条項追加と条番号の自動整理</div>
+      <div class="card-desc">地域活性化起業人協定書に「支払方法」条項を挿入し、以降の全条番号を自動繰り下げ。ウェブ検索で乙の法人情報も自動取得して記入。</div>
+      <div class="card-tags"><span class="tag">条番号整理</span><span class="tag">Web検索連携</span></div>
+      <div class="card-output"><span class="odot od-teal"></span>修正済みWordファイル</div>
+    </div>
+
+    <div class="card" data-cat="doc" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-doc">文書・契約書</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">議会答弁案の骨格作成（AI活用に関する一般質問）</div>
+      <div class="card-desc">金子議員の「行政事務の効率化・高度化に向けたAI活用」質問に対し、質問の趣旨整理から現状・課題・方針・具体策・展望まで段階的に整理し答弁の骨格文を作成。</div>
+      <div class="card-tags"><span class="tag">議会答弁</span><span class="tag">論点整理</span><span class="tag">骨格文</span></div>
+      <div class="card-output"><span class="odot od-purple"></span>答弁原稿の叩き台</div>
+    </div>
+
+    <div class="card" data-cat="doc" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-doc">文書・契約書</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">IB・高校寮視察要綱の町長向けポイント解説</div>
+      <div class="card-desc">視察要綱案について町長説明用の「ポイント解説」を作成。制度の狙いを一言で伝えるキーメッセージを整理し、首長への簡潔な説明資料に仕上げた。</div>
+      <div class="card-tags"><span class="tag">首長説明</span><span class="tag">要点整理</span><span class="tag">キーメッセージ</span></div>
+      <div class="card-output"><span class="odot od-purple"></span>1ページ説明資料</div>
+    </div>
+
+    <div class="card" data-cat="policy" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-policy">政策・制度設計</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">IB・高校寮視察制度の枠組み設計（要綱・仕様書・選定理由書）</div>
+      <div class="card-desc">視察料徴収とまちづくり会社への業務委託、コーディネート料と教員研修費への循環の仕組みを含む制度設計。要綱・仕様書・選定理由書の文案イメージまで作成。</div>
+      <div class="card-tags"><span class="tag">制度設計</span><span class="tag">業務委託</span><span class="tag">要綱案</span></div>
+      <div class="card-output"><span class="odot od-red"></span>制度の基本方針・業務フロー・文案</div>
+    </div>
+
+    <div class="card" data-cat="policy" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-policy">政策・制度設計</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">教育DX・校務DXの政策整理（文科省ロードマップ含む）</div>
+      <div class="card-desc">デジタイゼーション→デジタライゼーション→トランスフォーメーションの3段階整理と、文科省の教育DXロードマップ・次世代校務DX環境の要点を表でまとめ、鹿追町の方向性検討に活用。</div>
+      <div class="card-tags"><span class="tag">DX政策</span><span class="tag">文科省</span><span class="tag">表形式整理</span></div>
+      <div class="card-output"><span class="odot od-red"></span>庁内検討用整理資料</div>
+    </div>
+
+    <div class="card" data-cat="policy" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-policy">政策・制度設計</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">生成AI活用セキュリティポリシー案の章立て設計</div>
+      <div class="card-desc">情報セキュリティポリシーを踏まえ、生成AI利用規制・アクセス管理・データ保護・利用ガイドライン・研修・監査・著作権・説明責任の各章立てを設計。</div>
+      <div class="card-tags"><span class="tag">AIポリシー</span><span class="tag">セキュリティ</span><span class="tag">章立て設計</span></div>
+      <div class="card-output"><span class="odot od-red"></span>ポリシー草案の骨格</div>
+    </div>
+
+    <div class="card" data-cat="policy" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-policy">政策・制度設計</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">校務データ匿名化フローの概念設計（Microsoft Presidio等）</div>
+      <div class="card-desc">校務データをそのまま外部AIに送らないための「①内部で匿名化 → ②匿名化済みデータを外部AIへ」という二段階フローをPII検出・マスキングレイヤーとして設計。</div>
+      <div class="card-tags"><span class="tag">個人情報保護</span><span class="tag">匿名化</span><span class="tag">二段階フロー</span></div>
+      <div class="card-output"><span class="odot od-red"></span>概念設計文書</div>
+    </div>
+
+    <div class="card" data-cat="tool" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-tool">ツール開発</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年2〜4月</span>
+      </div>
+      <div class="card-title">契約書作成自動化システム（Excel+Wordテンプレート+Python）</div>
+      <div class="card-desc">Excelで17件分のFY2026契約データを一元管理し、Wordテンプレートへ変数自動差し込み・和暦変換・金額計算を行うPythonスクリプトを構築。毎年4月の定型業務を効率化。</div>
+      <div class="card-tags"><span class="tag">Excel連携</span><span class="tag">Python</span><span class="tag">和暦変換</span><span class="tag">17件対応</span></div>
+      <div class="card-output"><span class="odot od-amber"></span>PDF・Word一括出力</div>
+    </div>
+
+    <div class="card" data-cat="tool" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-tool">ツール開発</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年4月</span>
+      </div>
+      <div class="card-title">個人情報匿名化ローカルアプリの検討・設計</div>
+      <div class="card-desc">Claude APIを使いクラウドに情報を送らずローカルで動く匿名化デスクトップツールを設計。個人情報保護規定への対応を前提にした構成案を作成。</div>
+      <div class="card-tags"><span class="tag">Claude API</span><span class="tag">ローカル処理</span><span class="tag">プライバシー対応</span></div>
+      <div class="card-output"><span class="odot od-amber"></span>設計仕様・構成案</div>
+    </div>
+
+    <div class="card" data-cat="tool" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-tool">ツール開発</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">Ministry文書モニタリング・GitHub Pages自動公開パイプライン</div>
+      <div class="card-desc">文科省・総務省等の告示をモニタリングし、関連情報をGitHub Pagesへ自動公開するCI/CDパイプラインを構築。SharePoint/Graph API連携も実装。</div>
+      <div class="card-tags"><span class="tag">GitHub Actions</span><span class="tag">SharePoint</span><span class="tag">Graph API</span></div>
+      <div class="card-output"><span class="odot od-amber"></span>自動更新される情報ポータル</div>
+    </div>
+
+    <div class="card" data-cat="strat" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-strat">調査・企画立案</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">教育委員の東京都内研修先リサーチ（目的別一覧）</div>
+      <div class="card-desc">文科省「情報ひろば」、東京都教職員研修センター、探究・IB的な実践校、科学館などのSTEAMスポットを目的別（教育行政・人材育成・カリキュラム・修学旅行候補）に整理。</div>
+      <div class="card-tags"><span class="tag">視察先リサーチ</span><span class="tag">目的別分類</span><span class="tag">STEAM</span></div>
+      <div class="card-output"><span class="odot od-coral"></span>研修計画素材一覧</div>
+    </div>
+
+    <div class="card" data-cat="strat" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-strat">調査・企画立案</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">教委事務AI活用好事例の一覧化（庁内説明用）</div>
+      <div class="card-desc">文書作成・アンケート分析・会議録作成・校務データ可視化などカテゴリ別に「鹿追町教委でAIをこう使う」好例を一覧表にまとめ、庁内説明・研修の素材とした。</div>
+      <div class="card-tags"><span class="tag">好事例一覧</span><span class="tag">庁内説明</span><span class="tag">業務改善</span></div>
+      <div class="card-output"><span class="odot od-coral"></span>庁内説明用一覧表</div>
+    </div>
+
+    <div class="card" data-cat="strat" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-strat">調査・企画立案</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">2026年</span>
+      </div>
+      <div class="card-title">Microsoft 365・Claude法人版の導入費用試算</div>
+      <div class="card-desc">Microsoft 365のプラン別ライセンス単価・職員数前提の年間概算費用を表形式で試算。Claude法人版の価格帯・セキュリティ設定・自治体導入例も整理し、150ユーザー規模の利用イメージを作成。</div>
+      <div class="card-tags"><span class="tag">M365</span><span class="tag">Claude Team</span><span class="tag">費用試算</span><span class="tag">150ユーザー</span></div>
+      <div class="card-output"><span class="odot od-coral"></span>導入検討素材（表形式）</div>
+    </div>
+
+    <div class="card" data-cat="strat" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-strat">調査・企画立案</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年3月</span>
+      </div>
+      <div class="card-title">教育自主財源確保戦略（クラウドファンディング・ふるさと納税）</div>
+      <div class="card-desc">地方交付税以外の財源確保策として、CF・ふるさと納税教育コース・民間連携・競争的補助金の活用をTRIZフレームワークで企画書化。GitHub Pages公開用HTMLとして出力。</div>
+      <div class="card-tags"><span class="tag">財源確保</span><span class="tag">TRIZ</span><span class="tag">企画書HTML</span></div>
+      <div class="card-output"><span class="odot od-coral"></span>GitHub Pages公開用HTML</div>
+    </div>
+
+    <div class="card" data-cat="strat" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-strat">調査・企画立案</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年3〜4月</span>
+      </div>
+      <div class="card-title">家庭教育支援計画の立案（新規社会教育事業）</div>
+      <div class="card-desc">FY2026から担当した社会教育分野で「家庭教育支援」計画を策定。3層支援モデル・人材確保策・協力隊活用・財源確保まで含む体系的な計画と図解を作成。</div>
+      <div class="card-tags"><span class="tag">政策立案</span><span class="tag">Theory of Change</span><span class="tag">3層モデル</span></div>
+      <div class="card-output"><span class="odot od-coral"></span>計画文書・SVG図解</div>
+    </div>
+
+    <div class="card" data-cat="strat" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-strat">調査・企画立案</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年4月</span>
+      </div>
+      <div class="card-title">総務省・二地域居住コーディネーター制度調査と仕様書作成</div>
+      <div class="card-desc">新制度のウェブ調査から始め、鹿追町の既存業務（高校生徒募集・探究学習支援）と制度の業務を統合した仕様書を一気通貫で完成。</div>
+      <div class="card-tags"><span class="tag">制度調査</span><span class="tag">業務統合</span><span class="tag">即日完成</span></div>
+      <div class="card-output"><span class="odot od-coral"></span>提出用Word仕様書</div>
+    </div>
+
+    <div class="card" data-cat="strat" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-strat">調査・企画立案</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年2月</span>
+      </div>
+      <div class="card-title">IB Diploma Programme導入要請文書の作成</div>
+      <div class="card-desc">鹿追高校へのIB-DP導入に向けた北海道教育委員会への要請書を作成。全国初MYP認定の実績を踏まえた論理構成で起案。</div>
+      <div class="card-tags"><span class="tag">公文書</span><span class="tag">IB-DP</span><span class="tag">教育行政</span></div>
+      <div class="card-output"><span class="odot od-coral"></span>正式要請文書（Word）</div>
+    </div>
+
+    <div class="card" data-cat="info" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-info">インフォグラフィック</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年3月</span>
+      </div>
+      <div class="card-title">創生アカデミア構想 PM向け説明資料（HTML）</div>
+      <div class="card-desc">地域プロジェクトマネージャー事前連絡様式（Excel）と構想資料を統合し、レスポンシブHTMLインフォグラフィックとして作成。3年ロードマップ・予算・選考スケジュールを視覚化。</div>
+      <div class="card-tags"><span class="tag">HTML</span><span class="tag">Excel統合</span><span class="tag">レスポンシブ</span></div>
+      <div class="card-output"><span class="odot od-blue"></span>Web公開・印刷対応HTML</div>
+    </div>
+
+    <div class="card" data-cat="info" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-info">インフォグラフィック</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年2〜3月</span>
+      </div>
+      <div class="card-title">学校教育・高校支援予算インフォグラフィックと職員ポータル</div>
+      <div class="card-desc">FY2026予算のビジュアル資料をAppleスタイルで作成。議会・保護者向けの可読性を重視したデザイン。職員内部ポータルサイトもHTML構築しSharePointに掲載。</div>
+      <div class="card-tags"><span class="tag">予算資料</span><span class="tag">Apple風デザイン</span><span class="tag">職員ポータル</span></div>
+      <div class="card-output"><span class="odot od-blue"></span>SharePoint掲載用HTML</div>
+    </div>
+
+    <div class="card" data-cat="slide" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-slide">スライド</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">2026年4月</span>
+      </div>
+      <div class="card-title">生成AI勉強会スライド（17枚・PPTX）</div>
+      <div class="card-desc">一般職員向け生成AI勉強会スライドをPowerPoint形式で作成。Claude Mythos脱出事件などの最新トピックを含め、可読性を重視したApple風デザインで仕上げ。</div>
+      <div class="card-tags"><span class="tag">PPTX</span><span class="tag">最新AI動向</span><span class="tag">17枚</span></div>
+      <div class="card-output"><span class="odot od-purple"></span>そのまま使えるPowerPoint</div>
+    </div>
+
+    <div class="card" data-cat="consult" data-tool="perplexity">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-consult">壁打ち・相談</span><span class="tool-badge tb-perplexity">Perplexity</span></div>
+        <span class="card-time">随時</span>
+      </div>
+      <div class="card-title">AI活用戦略・庁内展開の「壁打ち相手」</div>
+      <div class="card-desc">「校務DXをどこから始めるか」「AI利用ガイドラインをどう書くか」などをテーマに、考えを投げては整理させる壁打ち相手として継続活用。</div>
+      <div class="card-tags"><span class="tag">DX戦略</span><span class="tag">ガイドライン</span><span class="tag">随時相談</span></div>
+      <div class="card-output"><span class="odot od-gray"></span>思考整理・方針決定の補助</div>
+    </div>
+
+    <div class="card" data-cat="consult" data-tool="claude">
+      <div class="card-top">
+        <div class="card-badges"><span class="badge cat-consult">壁打ち・相談</span><span class="tool-badge tb-claude">Claude</span></div>
+        <span class="card-time">随時</span>
+      </div>
+      <div class="card-title">AIツール選択・トークン消費最適化の相談</div>
+      <div class="card-desc">Claude Code・Cowork・チャットの使い分けとトークン消費量の違いを調査。ローカルファイル操作・定型業務自動化にどのツールが最適かを整理し運用方針を決定。</div>
+      <div class="card-tags"><span class="tag">Claude Code</span><span class="tag">Cowork</span><span class="tag">トークン最適化</span></div>
+      <div class="card-output"><span class="odot od-gray"></span>運用方針の策定</div>
+    </div>
+
+  </div>
+
+  <div class="insight">
+    <div class="insight-title">この事例から見える「AIツールの使い分け」</div>
+    <div class="insight-grid">
+      <div class="insight-item">
+        <div class="insight-label c-blue">Claude</div>
+        <div class="insight-body">ファイルを作る・コードを書く・ビジュアルを生成する。成果物が「手元に残る」仕事に向く。</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-label c-purple">Perplexity</div>
+        <div class="insight-body">調べる・整理する・壁打ちする。制度調査・費用試算・政策の骨格づくりに向く。</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-label c-teal">共通点</div>
+        <div class="insight-body">どちらも「0→1の草案」を一瞬で出す。人間はそれを判断・修正する役割に集中できる。</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-label c-amber">研修のポイント</div>
+        <div class="insight-body">「どのAIを使うか」より「何の仕事をAIに任せるか」を考える習慣が大切。</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  鹿追町教育委員会 学校教育課 &nbsp;|&nbsp; AI研修資料 2026 &nbsp;|&nbsp; 本資料は職員研修用として作成
+</footer>
+
+<script>
+  let curTool = 'all', curCat = 'all';
+
+  function update() {
+    let count = 0;
+    document.querySelectorAll('#cards .card').forEach(c => {
+      const tv = curTool === 'all' || c.dataset.tool === curTool;
+      const cv = curCat === 'all' || c.dataset.cat === curCat;
+      if (tv && cv) { c.classList.remove('hidden'); count++; }
+      else c.classList.add('hidden');
+    });
+    const catLabels = { all:'すべて', doc:'文書・契約書', info:'インフォグラフィック', tool:'ツール開発', strat:'調査・企画立案', policy:'政策・制度設計', consult:'壁打ち・相談', slide:'スライド' };
+    document.getElementById('count-line').textContent =
+      curCat === 'all' ? `全${count}件を表示中` : `「${catLabels[curCat]}」 ${count}件`;
+  }
+
+  function setTool(t, el) {
+    curTool = t;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('on'));
+    el.classList.add('on');
+    update();
+  }
+
+  function setCat(c, el) {
+    curCat = c;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    update();
+  }
+
+  // ヘッダーナビにカテゴリショートカットを動的生成
+  const catDefs = [
+    { key:'doc', label:'文書・契約書' },
+    { key:'policy', label:'政策・制度設計' },
+    { key:'strat', label:'調査・企画立案' },
+    { key:'tool', label:'ツール開発' },
+    { key:'info', label:'インフォグラフィック' },
+    { key:'slide', label:'スライド' },
+    { key:'consult', label:'壁打ち・相談' },
+  ];
+  const nav = document.getElementById('header-nav');
+  catDefs.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'hnav-btn';
+    btn.textContent = d.label;
+    btn.onclick = () => {
+      curCat = d.key;
+      curTool = 'all';
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        if (b.textContent.includes(d.label)) b.classList.add('active');
+      });
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('on'));
+      document.querySelector('.tool-btn').classList.add('on');
+      document.querySelectorAll('.hnav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      update();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    nav.appendChild(btn);
+  });
+</script>
+
+</body>
+</html>
